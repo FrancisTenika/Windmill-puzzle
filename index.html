@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WINDMILL PUZZLE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Animated Background / Game Canvas Container -->
+    <div class="game-viewport">
+      <!-- Top HUD (visible during gameplay) -->
+      <header id="hud-bar" class="hud-bar hidden" aria-label="Game HUD">
+        <div class="hud-group hud-left">
+          <button id="btn-hud-levels" class="hud-btn hud-btn-ghost" title="Level Select" aria-label="Level Select">
+            <span class="btn-icon">☰</span>
+            <span class="btn-label">Levels</span>
+          </button>
+          <div class="hud-level-badge">
+            <span id="hud-level-num" class="level-pill">LVL 1</span>
+            <span id="hud-level-name" class="level-name">Wind Basics</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-stat" title="Current Score">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="hud-objectives" title="Level Objectives">
+            <span class="stat-label">OBJECTIVES</span>
+            <div id="hud-objectives-list" class="objectives-pills"></div>
+          </div>
+          <div id="hud-overload-wrap" class="hud-overload hidden" title="Hazard Overload Meter">
+            <span class="stat-label">OVERLOAD</span>
+            <div class="overload-track">
+              <div id="hud-overload-fill" class="overload-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button id="btn-sound" class="hud-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+            <span id="sound-icon" class="btn-icon">🔊</span>
+          </button>
+          <button id="btn-restart" class="hud-btn" title="Restart Level (R)" aria-label="Restart Level">
+            <span class="btn-icon">↻</span>
+            <span class="btn-label">Restart</span>
+          </button>
+          <button id="btn-pause" class="hud-btn hud-btn-accent" title="Pause Game (P)" aria-label="Pause Game">
+            <span id="pause-icon" class="btn-icon">⏸</span>
+            <span class="btn-label">Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Canvas Stage -->
+      <main class="canvas-stage">
+        <canvas id="game-canvas" width="1120" height="600" aria-label="Windmill Puzzle Game Canvas"></canvas>
+
+        <!-- HOME SCREEN OVERLAY -->
+        <section id="home-screen" class="overlay-screen active" aria-label="Home Screen">
+          <div class="home-card">
+            <div class="title-badge">2D AIRFLOW STRATEGY</div>
+            <h1 class="game-title">
+              <span class="title-wind">WINDMILL</span>
+              <span class="title-puzzle">PUZZLE</span>
+            </h1>
+            <p class="home-subtitle">
+              Redirect colourful wind streams, dodge storm hazards, and power every machine!
+            </p>
+            <div class="home-actions">
+              <button id="btn-start-game" class="primary-btn pulse-glow">
+                <span>▶</span> START GAME
+              </button>
+              <button id="btn-how-to-play" class="secondary-btn">
+                <span>?</span> HOW TO PLAY
+              </button>
+            </div>
+            <div class="home-footer-meta">
+              <span id="home-progress-summary">5 Levels • Level 1 Unlocked</span>
+              <button id="btn-home-sound" class="mini-sound-btn" title="Toggle Sound">🔊 Sound: ON</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOW TO PLAY SCREEN -->
+        <section id="how-to-play-screen" class="overlay-screen" aria-label="How To Play">
+          <div class="modal-card modal-wide">
+            <div class="modal-header">
+              <h2>HOW TO PLAY</h2>
+              <button id="btn-close-howto" class="close-btn" aria-label="Close How To Play">✕</button>
+            </div>
+            <div class="howto-grid">
+              <div class="howto-item card-blue">
+                <div class="howto-icon">🖱️</div>
+                <h3>Controls</h3>
+                <p><strong>Left-Click</strong> any windmill to rotate its airflow <strong>+45° clockwise</strong>. <strong>Right-Click</strong> (or Shift+Click) to rotate <strong>-45° counter-clockwise</strong>. Hover or select a windmill and press <kbd>Q</kbd>/<kbd>E</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to rotate. <kbd>P</kbd> pauses, <kbd>R</kbd> restarts.</p>
+              </div>
+              <div class="howto-item card-green">
+                <div class="howto-icon">⚙️</div>
+                <h3>Objectives</h3>
+                <p>Guide wind packets to charge every <strong>Machine</strong> to 100%. In levels with numbered machines (<strong>#1 → #2 → #3</strong>), power them strictly in order! Collect optional <strong>Stars</strong> for bonus points.</p>
+              </div>
+              <div class="howto-item card-amber">
+                <div class="howto-icon">🌀</div>
+                <h3>Windmill Rotation</h3>
+                <p>Blue <strong>Windmills</strong> capture incoming wind from any angle and redirect it along their arrow nozzle. Gold <strong>Splitter Windmills</strong> split one stream into two branches (±45°).</p>
+              </div>
+              <div class="howto-item card-cyan">
+                <div class="howto-icon">💨</div>
+                <h3>Airflow &amp; Walls</h3>
+                <p><strong>Wind Emitters</strong> release steady wind streams (Storm Factory &amp; Ultimate Challenge feature <strong>360° Rotating Emitters</strong>). Stone <strong>Maze Walls</strong> block wind on contact.</p>
+              </div>
+              <div class="howto-item card-red howto-full">
+                <div class="howto-icon">⚡</div>
+                <h3>Hazards &amp; Overload</h3>
+                <p>Avoid <strong>Spark Coils</strong> (static), <strong>Storm Drones</strong> (moving obstacles), and <strong>Timed Plasma Gates</strong> (red = danger, green = safe pass). Hitting active hazards builds <strong>Overload</strong>—reaching 100% triggers a surge that resets uncompleted progress and costs points!</p>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-howto-play-now" class="primary-btn">GOT IT — LET'S PLAY!</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL SELECT SCREEN -->
+        <section id="level-select-screen" class="overlay-screen" aria-label="Level Select">
+          <div class="modal-card modal-wide">
+            <div class="modal-header">
+              <div>
+                <h2>SELECT LEVEL</h2>
+                <p class="modal-sub">Complete each level to unlock the next challenge</p>
+              </div>
+              <div class="header-right-actions">
+                <button id="btn-levels-howto" class="hud-btn hud-btn-ghost">? Guide</button>
+                <button id="btn-levels-home" class="hud-btn hud-btn-ghost">🏠 Home</button>
+              </div>
+            </div>
+            <div id="levels-grid" class="levels-grid"></div>
+            <div class="levels-footer">
+              <div id="campaign-stats" class="campaign-stats">Total Score: 0 • Stars: 0 / 15</div>
+              <button id="btn-reset-progress" class="danger-link-btn" title="Reset saved progress">Reset Progress</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="pause-overlay" class="overlay-screen" aria-label="Game Paused">
+          <div class="modal-card modal-compact">
+            <div class="pause-badge">PAUSED</div>
+            <h2 id="pause-level-title">Level 1: Wind Basics</h2>
+            <p class="modal-sub">Take a breather—your windmills are standing by.</p>
+            <div class="stack-actions">
+              <button id="btn-resume" class="primary-btn">▶ RESUME</button>
+              <button id="btn-pause-restart" class="secondary-btn">↻ RESTART LEVEL</button>
+              <button id="btn-pause-howto" class="secondary-btn">? HOW TO PLAY</button>
+              <button id="btn-pause-levels" class="secondary-btn">☰ LEVEL SELECT</button>
+              <button id="btn-pause-home" class="ghost-btn">🏠 MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL COMPLETION OVERLAY -->
+        <section id="level-complete-overlay" class="overlay-screen" aria-label="Level Complete">
+          <div class="modal-card modal-compact celebration-card">
+            <div class="complete-stars" id="complete-stars-row">★★★</div>
+            <h2 class="complete-title">LEVEL COMPLETE!</h2>
+            <p id="complete-level-name" class="modal-sub">Level 1: Wind Basics</p>
+            <div class="score-breakdown">
+              <div class="breakdown-row"><span>Level Score</span><strong id="comp-base-score">0</strong></div>
+              <div class="breakdown-row"><span>Time Bonus</span><strong id="comp-time-bonus">+0</strong></div>
+              <div class="breakdown-row"><span>Clean Airflow Bonus</span><strong id="comp-clean-bonus">+0</strong></div>
+              <div class="breakdown-row breakdown-total"><span>Total Score</span><strong id="comp-total-score">0</strong></div>
+            </div>
+            <div class="stack-actions">
+              <button id="btn-next-level" class="primary-btn pulse-glow">NEXT LEVEL ➜</button>
+              <div class="row-actions">
+                <button id="btn-replay-level" class="secondary-btn">↻ REPLAY</button>
+                <button id="btn-complete-levels" class="secondary-btn">☰ LEVELS</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VICTORY SCREEN (ALL 5 LEVELS COMPLETED) -->
+        <section id="victory-overlay" class="overlay-screen" aria-label="Victory Screen">
+          <div class="modal-card modal-compact victory-card">
+            <div class="trophy-icon">🏆</div>
+            <h2 class="victory-title">MASTER OF THE WINDS!</h2>
+            <p class="modal-sub">You conquered all 5 Windmill Puzzle levels and powered the Grand Sky Nexus!</p>
+            <div class="score-breakdown">
+              <div class="breakdown-row"><span>Level 5 Score</span><strong id="vic-level-score">0</strong></div>
+              <div class="breakdown-row"><span>Total Campaign Score</span><strong id="vic-total-score">0</strong></div>
+              <div class="breakdown-row breakdown-total"><span>Stars Collected</span><strong id="vic-total-stars">0 / 15 ★</strong></div>
+            </div>
+            <div class="stack-actions">
+              <button id="btn-victory-levels" class="primary-btn">☰ REPLAY ANY LEVEL</button>
+              <button id="btn-victory-home" class="secondary-btn">🏠 BACK TO HOME</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Quick Controls Bar (visible during gameplay) -->
+      <footer id="bottom-bar" class="bottom-bar hidden">
+        <div id="level-hint-text" class="hint-text">Tip: Click a windmill to rotate +45°.</div>
+        <div class="bottom-shortcuts">
+          <span><kbd>Click</kbd> Rotate +45°</span>
+          <span><kbd>Right-Click</kbd> -45°</span>
+          <span><kbd>Q</kbd>/<kbd>E</kbd> Rotate Selected</span>
+          <span><kbd>R</kbd> Restart</span>
+          <span><kbd>P</kbd> Pause</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
